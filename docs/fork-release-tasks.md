@@ -35,3 +35,20 @@ Decisions to make first:
   and stop syncing, or keep translations in separate files) before starting.
 
 Suggested approach: run it as its own feature (brainstorm, then plan), and work area by area with English IDs and aliases.
+
+## 3. Export fixes: unused template layouts and `.` project name — fixed, PR open
+
+Branch `fix/export-template-images-and-name`. Regression tests: `python3 -m unittest discover -s tests`.
+
+- **Unused layouts could not find project images.** An unused `spec_lock` `pptx_layouts` entry is converted straight from
+  `<project>/templates/*.svg`. `resource_paths.project_root_for_svg_path()` only treated `templates/` as inside a project
+  when `templates/design_spec.md` existed, but `apply-template-workspace` installs `design_spec.<kind>.<id>.md`. The root
+  became `templates/` itself and `../images/...` was filtered out, so export failed with
+  `External image not found: ../images/AWLogo-Blue.png`. It now also accepts `templates/design_spec.*.md` or a parent with
+  `svg_output/`, `spec_lock.md` or `design_spec.md`. `_template_replication_mode` (reads `templates/design_spec.md`) is
+  unchanged. The `templates/images/` copy workaround is no longer needed.
+- **`svg_to_pptx.py .` wrote `exports/_<ts>.pptx`.** `project_utils.get_project_info()` took `.name` of an unresolved
+  `Path('.')`. It now resolves first, so the export is `<name>_<ts>.pptx` (name minus `_ppt169_YYYYMMDD`) and the
+  format and date parse correctly. The same fix applies to the date-suffix check in `validate_project_structure()` and to
+  the exporter's fallbacks.
+- Release steps: merge, update the plugin, then re-export an AW deck without `templates/images/`.

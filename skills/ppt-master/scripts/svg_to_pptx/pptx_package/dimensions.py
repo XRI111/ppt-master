@@ -26,7 +26,7 @@ except ImportError:
     }
 
     def get_project_info(path: str) -> dict:
-        return {'format': 'unknown', 'name': Path(path).name}
+        return {'format': 'unknown', 'name': Path(path).resolve().name}
 
 # EMU conversion constants
 EMU_PER_INCH = 914400
