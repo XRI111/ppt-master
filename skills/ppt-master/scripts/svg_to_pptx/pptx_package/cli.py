@@ -1285,9 +1285,9 @@ Recorded narration:
 
     try:
         project_info = get_project_info(str(project_path))
-        project_name = project_info.get('name', project_path.name)
+        project_name = project_info.get('name') or project_path.resolve().name
     except Exception:
-        project_name = project_path.name
+        project_name = project_path.resolve().name
 
     canvas_format = args.format
     expected_viewbox = (
